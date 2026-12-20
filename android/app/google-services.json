@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "101143992385",
+    "project_id": "soulswipe-79611",
+    "storage_bucket": "soulswipe-79611.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:101143992385:android:fb908ea57165b2602a8ec0",
+        "android_client_info": {
+          "package_name": "com.jidnation.swipe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1C8_q8Om7IXByHfnjciz4fnZIfxch3-0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

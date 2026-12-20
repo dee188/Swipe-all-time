@@ -1,0 +1,9 @@
+export 'app_help_view.dart';
+export 'community_guide.dart';
+export 'crisis_support_view.dart';
+export 'help_main_view.dart';
+export 'help_support_faq_view.dart';
+export 'help_support_view.dart';
+export 'safety_guide.dart';
+export 'support_faq_view.dart';
+export 'support_view.dart';

@@ -1,0 +1,40 @@
+{
+    "provider": "apple_pay",
+    "data": {
+        "merchantIdentifier": "merchant.com.jidnations.swipe",
+        "displayName": "Swipe",
+        "merchantCapabilities": [
+            "3DS",
+            "debit",
+            "credit"
+        ],
+        "supportedNetworks": [
+            "amex",
+            "visa",
+            "discover",
+            "masterCard"
+        ],
+        "countryCode": "GB",
+        "currencyCode": "GBP",
+        "requiredBillingContactFields": [
+            "email",
+            "name",
+            "phone",
+            "postalAddress"
+        ],
+        "requiredShippingContactFields": [],
+        "shippingMethods": [
+            {
+                "amount": "0.00",
+                "detail": "Available within an hour",
+                "identifier": "in_store_pickup",
+                "label": "In-Store Pickup"
+            }
+        ],
+        "parameters": {
+            "gateway": "stripe",
+            "stripe:version": "2024-11-20.acacia",
+            "stripe:publishableKey": "pk_live_51RI4r3AMoQbsN5L5AUoIuUfcWZOkIZcVTrv7lIJgIdWMLJXjfsYbNxnOJk79dvRfPPkSEKThRLq7lLO8F40bAqfz00UFbXic7Y"
+        }
+    }
+}

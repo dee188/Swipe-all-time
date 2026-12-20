@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+
+    <!-- App Metadata -->
+    <key>CFBundleDevelopmentRegion</key>
+    <string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundleDisplayName</key>
+    <string>Soulswipe</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Soulswipe</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(FLUTTER_BUILD_NAME)</string>
+    <key>CFBundleVersion</key>
+    <string>$(FLUTTER_BUILD_NUMBER)</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+
+    <!-- Performance -->
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
+
+    <!-- Background Tasks -->
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>io.agora.BackgroundTask</string>
+    </array>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>fetch</string>
+        <string>audio</string>
+        <string>processing</string>
+        <string>location</string>
+        <string>voip</string>
+    </array>
+
+	<key>NSAllowsArbitraryLoads</key>
+	<true/>
+	<key>NSAllowsArbitraryLoadsInWebContent</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<string>NSAllowArbitraryLoads</string>
+    <!-- Permissions -->
+    <key>NSApplePayUsageDescription</key>
+    <string>Soulswipe uses Apple Pay for payments.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Allow Soulswipe to access your camera for a smoother experience, e.g. during verification.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Enable location services to show your location to others and notify you about nearby events.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Enable location services to show your location to others and notify you about nearby events.</string>
+    <key>NSUserNotificationUsageDescription</key>
+    <string>Notifications may include alerts, sounds, and badges. These can be configured in settings.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Soulswipe requires access to your microphone for recording audio and making voice calls with matches.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Allows Soulswipe to access your photo library for selecting and attaching media.</string>
+
+    <!-- UI Config -->
+    <key>UIApplicationSupportsIndirectInputEvents</key>
+    <true/>
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
+    <key>UIMainStoryboardFile</key>
+    <string>Main</string>
+    <key>UIStatusBarHidden</key>
+    <false/>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+
+    <!-- Branch.io Config -->
+    <key>branch_disable_nativelink</key>
+    <true/>
+    <key>branch_key</key>
+    <dict>
+        <key>live</key>
+        <string>key_live_oqueoRen9Wr2FNabnJIIupljxxpC2gAG</string>
+        <key>test</key>
+        <string>key_test_hEqhfHjd95r4rJloaQMOenedsCiF3bEA</string>
+    </dict>
+    <key>branch_universal_link_domains</key>
+    <array>
+        <string>uiv7v.app.link</string>
+        <string>uiv7v-alternate.app.link</string>
+        <string>uiv7v-alternate.test-app.link</string>
+        <string>uiv7v.test-app.link</string>
+    </array>
+
+    <!-- Deep Linking (for Appwrite OAuth, Branch, etc.) -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <!-- Appwrite OAuth deep link -->
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLName</key>
+            <string>swipe</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <!-- Must match Appwrite project callback scheme -->
+               <string>appwrite-callback-6863ffb80023d0b615b0</string>
+            </array>
+        </dict>
+    </array>
+
+</dict>
+</plist>

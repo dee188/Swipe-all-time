@@ -1,0 +1,2 @@
+C:/Flutter Files/JOBs/swipe/android/app/.cxx/Debug/2a62252i/x86/CMakeFiles/edit_cache.dir
+C:/Flutter Files/JOBs/swipe/android/app/.cxx/Debug/2a62252i/x86/CMakeFiles/rebuild_cache.dir

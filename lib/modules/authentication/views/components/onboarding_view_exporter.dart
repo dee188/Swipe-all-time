@@ -1,0 +1,10 @@
+export 'confirm_password.dart';
+export 'create_password.dart';
+export 'email_creation.dart';
+export 'location_creation.dart';
+export 'notification_permission.dart';
+export 'onboarding_auth_methods.dart';
+export 'onboarding_main.dart';
+export 'onboarding_otp_input_view.dart';
+export 'onboarding_phone_number_input_view.dart';
+export 'splash.dart';

@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+
+import 'hex_color.dart';
+
+class ThemeColors {
+  static Color primary = HexColor("#32174c");
+  static Color darkPrimary = HexColor("#151515");
+  static Color unselectedCalendarDark = HexColor("#121212");
+  static Color unselectedCalendarWhite = HexColor("#F7F9FC");
+  static Color backgroundColor = HexColor("#f4f5f9");
+  static Color textColor = HexColor("#12081b");
+  static Color textWhiteColor = HexColor("#e8e8ed");
+  static Color buttonGreyColor = HexColor("#dadde2");
+  static Color darkButtonGreyColor = HexColor("#282c33");
+  static Color borderColor = HexColor("#d0d5dd");
+  static Color darkBorderColor = HexColor("#2e343a");
+  static Color dividerColor = HexColor("#493b53");
+  static Color secondaryColor = HexColor("#d1a8ee");
+  static Color secondaryColor2 = HexColor("#BC97D6");
+  static Color greyColor = HexColor("#e7e7e7");
+  static Color darkGreyColor = HexColor("#252525");
+  static Color blackColor = HexColor("#021212");
+  static Color blackWhiteColor = HexColor("#212121");
+  static Color darkBlackColor = HexColor("#ffffff");
+  static Color textGreyColor = HexColor("#7a828f");
+  static Color fieldColor = HexColor("#e3e6ec");
+  static Color darkFieldColor = HexColor("#1d222b");
+  static Color darkButtonColor = HexColor("#ceb3e8");
+  static Color ashColor = HexColor("#797979");
+  static Color violetColor = HexColor("#160a22");
+  static Color border2Color = HexColor("#aaaaaa");
+  static Color buttonTextColor = HexColor("#0d0d0d");
+  static Color labelTextColor = HexColor("#101928");
+  static Color darkLabelTextColor = HexColor("#d7e0ef");
+  static Color pictureBoxColor = HexColor("#ebedf1");
+  static Color textBlackColor = HexColor("#242424");
+  static Color darkPictureBoxColor = HexColor("#181c23");
+  static Color darkTextBlackColor = HexColor("#dbdbdb");
+  static Color iconBoxColor = HexColor("#F1E4FA");
+  static Color darkIconBoxColor = HexColor("#200931");
+  static Color blueColor = HexColor("#1A88FF");
+  static Color redColor = HexColor("#B5201B");
+  static Color purpleColor = HexColor("#6D53F4");
+  static Color darkPurpleColor = HexColor("#826BF6");
+  static Color redLightColor = HexColor("#FE0C0C");
+  static Color redDarkColor = HexColor("#C0231D");
+  static Color textSecondaryColor = HexColor("#3C3C43");
+  static Color darkTextSecondaryColor = HexColor("#F6F6F6");
+  static Color greenColor = HexColor("#13E398");
+  static Color specialColor = HexColor("#DD88CF");
+}

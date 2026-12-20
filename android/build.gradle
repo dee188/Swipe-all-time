@@ -1,0 +1,44 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+
+subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty('android')) {
+            project.android {
+                if (namespace == null) {
+                    namespace = project.group
+                }
+                buildFeatures {
+                    if (buildConfig == null) {
+                        buildConfig true
+                    }
+                }
+                compileSdkVersion 36
+            }
+        }
+        if (project.name == "agora_rtc_engine") {
+            project.android {
+                compileSdkVersion 36
+            }
+        }
+    }
+}
+
+
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
