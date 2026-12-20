@@ -61,7 +61,10 @@ A Flutter social and wellbeing application built with Riverpod, Appwrite, Fireba
 │   └── app_config.json     # Runtime config loaded by ConfigReader
 ├── docs/
 │   ├── architecture.md     # App startup, state, routing, and module layout
-│   └── configuration.md    # Environment, Appwrite, Firebase, Stripe, and Agora setup
+│   ├── configuration.md    # Environment, Appwrite, Firebase, Stripe, and Agora setup
+│   ├── realtime-and-chat.md # Appwrite Realtime, Agora RTC calls, and Agora Chat SDK
+│   ├── payments-and-alarms.md # Stripe, Apple/Google Pay, and background alarms
+│   └── routing-and-state.md # GetX routing, Branch deep linking, and Riverpod patterns
 ├── lib/
 │   ├── config/             # Routing (app_router.dart, deep_link_service.dart) & themes
 │   ├── core/               # Shared utilities, API/Appwrite client, alarm, location, widgets
@@ -81,3 +84,6 @@ A Flutter social and wellbeing application built with Riverpod, Appwrite, Fireba
 
 - [Architecture Overview](docs/architecture.md)
 - [Configuration & Services](docs/configuration.md)
+- [Realtime, Chat & Calls](docs/realtime-and-chat.md)
+- [Payments & Background Alarms](docs/payments-and-alarms.md)
+- [Routing, Deep Linking & State Management](docs/routing-and-state.md)
