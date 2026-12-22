@@ -1,0 +1,447 @@
+import { z } from "zod";
+import libphonenumber from 'google-libphonenumber';
+const { PhoneNumberUtil } = libphonenumber;
+
+export const initSchema = z.object({
+  roomId:     z.string().trim().min(2, "Room ID must be at least 2 characters."),
+  userId:     z.string().trim().min(2, "User ID must be at least 2 characters."),
+  role:       z.string().trim().min(2, "Role must be at least 2 characters."),
+  type:       z.string().trim().min(1, "Type is required."),
+  content:    z.string().max(5000, "Content must be less than 5000 characters.").nullable().optional(),
+  source:     z.string().optional().nullable(),
+  createdAt:  z.string().refine(val => !isNaN(Date.parse(val)), { message: "createdAt must be a valid ISO timestamp." }),
+});
+
+const semverRegex =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-.]+)?(?:\+[0-9A-Za-z-.]+)?$/;
+
+export const handleCreateDevicesSchema = z.object({
+  userId: z
+    .string({ required_error: 'user id is a required field.', invalid_type_error: 'user id is a string type.' })
+    .trim()
+    .min(1, 'user id cannot be empty.'),
+
+  token: z
+    .string({ required_error: 'token is a required field.', invalid_type_error: 'token is a string type.' })
+    .trim()
+    .min(1, 'token cannot be empty.'),
+
+  // Optional in your handler, so make it optional here.
+  platform: z
+    .enum(['iOS', 'Android', 'Web'], {
+      invalid_type_error: 'platform must be one of: iOS, Android, Web.',
+    })
+    .optional(),
+
+  // Not used in the handler logic; keep optional so requests don’t fail.
+  deviceId: z
+    .string({ invalid_type_error: 'deviceId is a string type.' })
+    .trim()
+    .min(1, 'deviceId cannot be empty.')
+    .optional(),
+
+  // Optional in the handler; validate as semantic version if provided.
+  appVersion: z
+    .string({ invalid_type_error: 'appVersion is a string type.' })
+    .trim()
+    .regex(semverRegex, 'appVersion must be a valid semver (e.g. 2.5.1).')
+    .optional(),
+
+  // Optional in the handler
+  previousToken: z
+    .string({ invalid_type_error: 'previousToken is a string type.' })
+    .trim()
+    .min(1, 'previousToken cannot be empty.')
+    .optional(),
+
+  // Notification flags — all optional; handler applies logic/overrides.
+  turnOnAllNotifications: z.boolean().optional(),
+  turnOffAllNotifications: z.boolean().optional(),
+  specialOfferNotifications: z.boolean().optional(),
+  appUpdateNotifications: z.boolean().optional(),
+  likesNotifications: z.boolean().optional(),
+  matchNotifications: z.boolean().optional(),
+  chatNotifications: z.boolean().optional(),
+  eventNotifications: z.boolean().optional(),
+})
+.superRefine((data, ctx) => {
+  // Disallow both "all on" and "all off" being true at the same time.
+  if (data.turnOnAllNotifications === true && data.turnOffAllNotifications === true) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['turnOnAllNotifications'],
+      message: 'turnOnAllNotifications and turnOffAllNotifications cannot both be true.',
+    });
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['turnOffAllNotifications'],
+      message: 'turnOnAllNotifications and turnOffAllNotifications cannot both be true.',
+    });
+  }
+
+  // Optional: warn if previousToken equals token (likely a client mistake)
+  if (data.previousToken && data.previousToken === data.token) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['previousToken'],
+      message: 'previousToken must differ from token.',
+    });
+  }
+});
+
+
+export const handleUpdateDevicesSchema = z.object({
+  userId: z.string({ 
+    required_error: 'user id is a required field.', 
+    invalid_type_error: 'user id is a string type.' 
+  }),
+  token: z.string({ 
+    required_error: 'token is a required field.', 
+    invalid_type_error: 'token is a string type.' 
+  }),
+  platform: z.string({ 
+    required_error: 'platform is a required field.', 
+    invalid_type_error: 'platform is a string type.' 
+  }),
+  deviceId: z.string({ 
+    required_error: 'deviceId is a required field.', 
+    invalid_type_error: 'deviceId is a string type.' 
+  }),
+  appVersion: z.string({ 
+    required_error: 'appVersion is a required field.', 
+    invalid_type_error: 'appVersion is a string type.' 
+  }),
+  previousToken: z.string({ 
+    required_error: 'previousToken is a required field.', 
+    invalid_type_error: 'previousToken is a string type.' 
+  }),
+});
+
+export const updateLocationSchema = z.object({
+  userId: z.string({ 
+    required_error: 'user id is a required field.', 
+    invalid_type_error: 'user id is a string type.' 
+  }),
+  geoLocation: z.number().array({
+    required_error: 'geo location is a required field.', 
+    invalid_type_error: 'geo location is a array of number type.' 
+  }),
+  address: z.string({
+    required_error: 'address is a required field.', 
+    invalid_type_error: 'address is a string type.' 
+  }),
+  postalCode: z.string({ 
+    required_error: 'postal code is a required field.', 
+    invalid_type_error: 'postal code is a string type.' 
+  }),
+  city: z.string({ 
+    required_error: 'city is a required field.', 
+    invalid_type_error: 'city is a string type.' 
+  }),
+  country: z.string({ 
+    required_error: 'country is a required field.', 
+    invalid_type_error: 'country is a string type.' 
+  }),
+})
+
+export const handleCreateGoalSchema = z.object({
+  userId: z.string({
+    required_error: 'user Id is required',
+    invalid_type_error: 'user Id must be a string'
+  }),
+  title: z.string({
+    required_error: 'title is required',
+    invalid_type_error: 'title must be a string'
+  }),
+  description: z.string({
+    required_error: 'description is required',
+    invalid_type_error: 'description must be a string'
+  }),
+  type: z.string({
+    required_error: 'type is required',
+    invalid_type_error: 'type must be a string'
+  }),
+  startDate: z.string({
+    required_error: 'Start date is required',
+    invalid_type_error: 'Start date must be a string'
+  })
+  .refine(val => /^\d{4}-\d{2}-\d{2}$/.test(val), {
+    message: 'Start date must be in YYYY-MM-DD format'
+  })
+  .refine(val => !isNaN(new Date(val).getTime()), {
+    message: 'Start date contains invalid date'
+  }),
+  endDate: z.string({
+    required_error: 'End date is required',
+    invalid_type_error: 'End date must be a string'
+  })
+  .refine(val => /^\d{4}-\d{2}-\d{2}$/.test(val), {
+    message: 'End date must be in YYYY-MM-DD format'
+  })
+  .refine(val => !isNaN(new Date(val).getTime()), {
+    message: 'End date contains invalid date'
+  }),
+  isReminderEnabled: z.boolean({
+    required_error: 'is reminder enabled is required',
+    invalid_type_error: 'is reminder enabled must be a boolean'
+  }),
+  reminderTime: z.string({ invalid_type_error: 'reminderTime must be a string' }).optional()
+  .refine(val => (val === undefined ? true : /^([01]\d|2[0-3]):([0-5]\d)$/.test(val)), { 
+    message: 'reminderTime must be in HH:mm format' 
+  }),
+  frequency: z.number({
+    required_error: 'frequency is required.',
+    invalid_type_error: 'frequency must be a number.',
+  }),
+  // reminderTimeSystem: z.enum(['AM', 'PM'], {
+  //   required_error: 'Time System is required.',
+  //   invalid_type_error: 'Time System must be one of the predefined options.',
+  // })
+})
+.refine(({ startDate, endDate }) => new Date(endDate) >= new Date(startDate), {
+  message: 'End date cannot be earlier than start date',
+  path: ['endDate']
+})
+.refine(({ isReminderEnabled, reminderTime }) => {
+    if (isReminderEnabled) {
+      return typeof reminderTime === 'string' && /^([01]\d|2[0-3]):([0-5]\d)$/.test(reminderTime);
+    }
+    return true;
+  },
+  { message: 'Valid reminderTime is required when isReminderEnabled is true', path: ['reminderTime'] }
+);
+
+export const handleUpdateGoalSchema = z.object({
+  userId: z.string({
+    required_error: 'user id is required',
+    invalid_type_error: 'user id must be a string'
+  }),
+  goalId: z.string({
+    required_error: 'goal id is required',
+    invalid_type_error: 'goal id must be a string'
+  }),
+  title: z.string({
+    required_error: 'title is required',
+    invalid_type_error: 'title must be a string'
+  }),
+  description: z.string({
+    required_error: 'description is required',
+    invalid_type_error: 'description must be a string'
+  }),
+  type: z.string({
+    required_error: 'type is required',
+    invalid_type_error: 'type must be a string'
+  }),
+  startDate: z.string({
+    required_error: 'Start date is required',
+    invalid_type_error: 'Start date must be a string'
+  })
+  .refine(val => /^\d{4}-\d{2}-\d{2}$/.test(val), {
+    message: 'Start date must be in YYYY-MM-DD format'
+  })
+  .refine(val => !isNaN(new Date(val).getTime()), {
+    message: 'Start date contains invalid date'
+  }),
+  endDate: z.string({
+    required_error: 'End date is required',
+    invalid_type_error: 'End date must be a string'
+  })
+  .refine(val => /^\d{4}-\d{2}-\d{2}$/.test(val), {
+    message: 'End date must be in YYYY-MM-DD format'
+  })
+  .refine(val => !isNaN(new Date(val).getTime()), {
+    message: 'End date contains invalid date'
+  }),
+  isReminderEnabled: z.boolean({
+    required_error: 'isReminderEnabled is required',
+    invalid_type_error: 'isReminderEnabled must be a boolean'
+  }),
+  reminderTime: z.string({ invalid_type_error: 'reminderTime must be a string' }).optional()
+  .refine(val => val === undefined || /^([01]\d|2[0-3]):([0-5]\d)$/.test(val), { 
+    message: 'reminderTime must be in HH:mm format' 
+  }),
+  frequency: z.number({
+    required_error: 'frequency is required.',
+    invalid_type_error: 'frequency must be a number.',
+  }),
+})
+.refine(({ startDate, endDate }) => new Date(endDate) >= new Date(startDate), {
+  message: 'End date cannot be earlier than start date',
+  path: ['endDate']
+})
+.refine(({ isReminderEnabled, reminderTime }) => {
+    if (isReminderEnabled) {
+      return typeof reminderTime === 'string' && /^([01]\d|2[0-3]):([0-5]\d)$/.test(reminderTime);
+    }
+    return true;
+  },
+  { message: 'Valid reminderTime is required when isReminderEnabled is true', path: ['reminderTime'] }
+);
+
+export const handleJoinGoalSchema = z.object({
+  attendeeId: z.string({
+    required_error: 'user id is required',
+    invalid_type_error: 'user id must be a string'
+  }),
+  goalId: z.string({
+    required_error: 'goal id is required',
+    invalid_type_error: 'goal id must be a string'
+  })
+})
+
+export const handleDeleteGoalSchema = z.object({
+  goalId: z.string().optional(),
+  userId: z.string().optional(),
+});
+
+export const handleCreateMatchSchema = z.object({
+  swiperUserId: z.string({ 
+    required_error: 'swiper id is a required field.', 
+    invalid_type_error: 'swiper id is a string type.'
+  }),
+  targetUserId: z.string({ 
+    required_error: 'target id is a required field.', 
+    invalid_type_error: 'target id is a string type.' 
+  }),
+  action: z.string({ 
+    required_error: 'action is a required field.', 
+    invalid_type_error: 'action is a string type.' 
+  }),
+  feature: z.string({ 
+    required_error: 'feature is a required field.', 
+    invalid_type_error: 'feature is a string type.' 
+  }),
+  matchPercentage: z.number({ 
+    required_error: 'match percentage is a required field.', 
+    invalid_type_error: 'match percentage is a boolean.' 
+  }),
+  message: z.number({ 
+    required_error: 'message is a required field.', 
+    invalid_type_error: 'message is a string.' 
+  }).optional(),
+});
+
+export const handleCreateChatSchema = z.object({
+  conversationId: z.string({ 
+    required_error: 'conversation Id is a required field.', 
+    invalid_type_error: 'conversation id is a string type.'
+  }),
+  senderId: z.string({ 
+    required_error: 'sender id is a required field.', 
+    invalid_type_error: 'sender id is a string type.' 
+  }),
+  text: z.string({ 
+    required_error: 'text is a required field.', 
+    invalid_type_error: 'text is a string type.' 
+  })
+});
+
+export const handleCreateStorySchema = z.object({
+  userId: z.string({
+    required_error: 'user Id is required',
+    invalid_type_error: 'user Id must be a string'
+  }).min(1, 'userId is required').trim(),
+  mediaType: z.enum(['text', 'photo', 'audio', 'video'], {
+    invalid_type_error: 'platform must be one of: iOS, Android, Web.',
+  }),
+  caption: z.string().trim().max(255).optional(),
+  mediaId: z.string().trim().max(255).optional(), // may be signed/non-URL; enforce length only to match schema
+  visibility: z.coerce.boolean().optional().default(true),
+  ttlSeconds: z.coerce.number().int().positive().max(7 * 24 * 3600).optional(), // cap at 7 days
+}).superRefine((data, ctx) => {
+  if (data.mediaType === 'text') {
+    if (!data.caption || data.caption.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'caption is required for text stories',
+        path: ['caption'],
+      });
+    }
+  } else {
+    if (!data.mediaurl || data.mediaurl.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `mediaurl is required for ${data.mediaType} stories`,
+        path: ['mediaurl'],
+      });
+    }
+  }
+});
+
+export const handleDeleteStorySchema = z.object({
+  storyId: z.string().optional(),
+  userId: z.string().optional(),
+});
+
+export const handleViewStorySchema = z.object({
+  userId: z.string({ 
+      required_error: 'user id is a required field.', 
+      invalid_type_error: 'user id is a string type.' 
+    }).min(1, 'user id is required').trim(),
+  storyId: z.string({ 
+    required_error: 'story id is a required field.', 
+    invalid_type_error: 'story id is a string type.' 
+  }).min(1, 'story id is required').trim(),
+});
+
+export const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
+export const dayEnum = z.enum(['sunday','monday','tuesday','wednesday','thursday','friday','saturday']);
+
+export const handleSlotSchema = z.object({
+  day: dayEnum,
+  fromTime: z.string().regex(HHMM, 'fromTime must be HH:MM'),
+  toTime: z.string().regex(HHMM, 'toTime must be HH:MM'),
+  timezone: z.string().max(64).optional(),
+  isActive: z.boolean().optional()
+});
+
+export const handleAvailabilitySchema = z.array(handleSlotSchema).max(200);
+
+export const handleCreateTherapySchema = z.object({
+  userId: z.string().min(1).optional(),
+
+  fullName: z.string().min(2),
+  dateOfBirth: z.string().datetime(),
+  gender: z.enum(['Male', 'Female', 'Non-binary', 'I prefer not to say']).optional(),
+  residentialAddress: z.string().max(512).optional(),
+  countryOfPractice: z.string().min(2),
+  stateOfPractice: z.string().optional(),
+  cityOfPractice: z.string().optional(),
+
+  professionalTitle: z.string().min(2),
+  yearsOfExperience: z.number().int().min(0),
+  specializations: z.array(z.string()).optional(),
+  languagesSpoken: z.array(z.string()).optional(),
+
+  consultationType: z.enum(['Free','Paid']),
+  rateCentsPerHour: z.number().int().nonnegative().optional(),
+
+  highestQualification: z.string().optional(),
+  licenseCertNumber: z.string().optional(),
+  issuingBody: z.string().optional(),
+  licenseFiles: z.array(z.string()).optional(),
+  identityFiles: z.array(z.string()).optional(),
+
+  therapeuticApproach: z.string().optional(),
+  groupsServed: z.array(z.enum(['Children','Teens','Adults','Seniors'])).optional(),
+  sessionModes: z.array(z.enum(['Online','Physical','Chat','Video'])).optional(),
+  acceptsEmergencyOrCrisis: z.boolean().optional(),
+  clientPromptExamples: z.string().optional(),
+
+  acknowledgedProfessionalConduct: z.boolean().default(true),
+
+  submit: z.boolean().default(true),
+
+  // NEW: availability
+  availability: handleAvailabilitySchema.optional(),
+});
+
+export const handleUpdateTherapySchema = handleCreateTherapySchema.partial().extend({
+  applicationStatus: z.enum(['draft','submitted','under_review','approved','rejected']).optional(),
+  reviewNotes: z.string().optional(),
+  isPublic: z.boolean().optional(),
+});
+
+export const ADMIN_ONLY_FIELDS = new Set([
+  'applicationStatus','reviewNotes','reviewedAt','reviewedBy','rating','completedSessions','isPublic'
+]);

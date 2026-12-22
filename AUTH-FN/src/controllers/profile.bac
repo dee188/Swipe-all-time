@@ -1,0 +1,726 @@
+import { Databases, Account, ID, Query, Users, Permission, Role } from 'node-appwrite';
+import { z } from 'zod';
+import { v4 as uuidv4 } from 'uuid';
+import { OTPService } from '../services/otpService.js'
+import { ErrorHelper } from '../utils/helpers/error.js';
+import { createLogger } from '../utils/helpers/logger.js';
+import { handleChangePasswordSchema, handleDeleteAccountSchema, updateLocationSchema,
+  handleUpdateRelationshipIntentionSchema, updateDealBreakersSchema, updateCommunicationStylesSchema,
+  handleUpdateBioSchema, handleUpdateFitnessSchema, handleUpdatePoliticViewSchema, 
+ } from '../utils/helpers/validation.js';
+import { config } from '../config/env.js';
+
+
+
+export function makeProfileController(client, log, error) {
+  const logger = createLogger();
+  const users = new Users(client);
+  const db = new Databases(client);
+  const accounts = new Account(client);
+  const otpService = new OTPService(client);
+
+  return {
+
+    /** ################# ONBOARDING ################### */
+
+    /** POST /api/v1/profile/update-relationship-intention */
+    async handleUpdateRelationshipIntention(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdateRelationshipIntentionSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, relationshipIntention } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "relationshipIntention": relationshipIntention },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateRelationshipIntention`, err);
+        error(`handleUpdateRelationshipIntention ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** POST /api/v1/profile/update-location */
+    async handleUpdateLocation(req, res) {
+      const payload = req.bodyJson;
+      const validated = updateLocationSchema.strip().safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, geoLocation, address, postalCode, city, country } = validated.data;
+
+      try {
+
+        const currentUser = req.user;
+        if(currentUser.$id !== userId) {
+          return res.json({ 
+            statusCode: 401,
+            statusMessage: "Unauthorized",
+            error: "Unauthorized user" 
+          }, 401);
+        }
+
+        await db.getDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId
+        ).catch(() => null);
+
+        const existingLoc = await db.getDocument(
+          config.db.id,
+          config.db.collections.locations,
+          userId
+        ).catch(() => null);
+
+        if(existingLoc === null) {
+          await db.createDocument(
+            config.db.id,
+            config.db.collections.locations,
+            userId,
+            { "userId": userId, "geoLocation": geoLocation, "address": address, "postalCode": postalCode, "city": city, "country": country },
+          )
+        } else {
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.locations,
+            userId,
+            { "userId": userId, "geoLocation": geoLocation, "address": address, "postalCode": postalCode, "city": city, "country": country },
+          )
+        }
+        
+        return res.json({ statusCode: 200, success: true }, 200);
+      } catch (err) {
+        logger.error(`handleUpdateLocation`, err);
+        error(`handleUpdateLocation ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** ################# ONBOARDING ################### */
+    /** #################  PROFILE   ################### */
+
+    /** PATCH /api/v1/profile/bio */
+    async handleUpdateBio(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdateBioSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, bio } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "bio": bio },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateBio`, err);
+        error(`handleUpdateBio ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/religion */
+    async handleUpdateReligion(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdateReligion.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, religion } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "religion": religion },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateReligion`, err);
+        error(`handleUpdateReligion ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/smoking */
+    async handleUpdateSmoking(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdateSmokingSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, smoking, drinking } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "smoking": smoking, "drinking": drinking },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateSmoking`, err);
+        error(`handleUpdateSmoking ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/communication-styles */
+    async handleUpdateCommunicationStyles(req, res) {
+      const payload = req.bodyJson;
+      const validated = updateCommunicationStylesSchema.strip().safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, communicationStyles } = validated.data;
+
+      try {
+
+        const currentUser = req.user;
+        if(currentUser.$id !== userId) {
+          return res.json({ 
+            statusCode: 401,
+            statusMessage: "Unauthorized",
+            error: "Unauthorized user" 
+          }, 401);
+        }
+
+        await db.getDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId
+        ).catch(() => null);
+
+
+        await db.updateDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId,
+          { "communicationStyles": communicationStyles },
+        )
+        
+        return res.json({ statusCode: 200, success: true }, 200);
+      } catch (err) {
+        logger.error(`handleUpdateCommunicationStyles`, err);
+        error(`handleUpdateCommunicationStyles ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/location */
+    async handleUpdateLocation(req, res) {
+      const payload = req.bodyJson;
+      const validated = updateLocationSchema.strip().safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, geoLocation, address, postalCode, city, country } = validated.data;
+
+      try {
+
+        const currentUser = req.user;
+        if(currentUser.$id !== userId) {
+          return res.json({ 
+            statusCode: 401,
+            statusMessage: "Unauthorized",
+            error: "Unauthorized user" 
+          }, 401);
+        }
+
+        await db.getDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId
+        ).catch(() => null);
+
+        await db.updateDocument(
+          config.db.id,
+          config.db.collections.locations,
+          userId,
+          { "userId": userId, "geoLocation": geoLocation, "address": address, "postalCode": postalCode, "city": city, "country": country },
+        )
+      
+        return res.json({ statusCode: 200, success: true }, 200);
+      } catch (err) {
+        logger.error(`handleUpdateLocation`, err);
+        error(`handleUpdateLocation ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/important-values */
+    async handleUpdateImportantValues(req, res) {
+      const payload = req.bodyJson;
+      const validated = updateLocationSchema.strip().safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, importantValues } = validated.data;
+
+      try {
+
+        const currentUser = req.user;
+        if(currentUser.$id !== userId) {
+          return res.json({ 
+            statusCode: 401,
+            statusMessage: "Unauthorized",
+            error: "Unauthorized user" 
+          }, 401);
+        }
+
+        await db.getDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId
+        ).catch(() => null);
+
+
+        await db.updateDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId,
+          { "importantValues": importantValues },
+        )
+        
+        return res.json({ statusCode: 200, success: true }, 200);
+      } catch (err) {
+        logger.error(`handleUpdateImportantValues`, err);
+        error(`handleUpdateImportantValues ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/deal-breakers */
+    async handleUpdateDealbreakers(req, res) {
+      const payload = req.bodyJson;
+      const validated = updateDealBreakersSchema.strip().safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, dealBreakers } = validated.data;
+
+      try {
+
+        const currentUser = req.user;
+        if(currentUser.$id !== userId) {
+          return res.json({ 
+            statusCode: 401,
+            statusMessage: "Unauthorized",
+            error: "Unauthorized user" 
+          }, 401);
+        }
+
+        await db.getDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId
+        ).catch(() => null);
+
+
+        await db.updateDocument(
+          config.db.id,
+          config.db.collections.profiles,
+          userId,
+          { "dealBreakers": dealBreakers },
+        )
+        
+        return res.json({ statusCode: 200, success: true }, 200);
+      } catch (err) {
+        logger.error(`handleUpdateDealbreakers`, err);
+        error(`handleUpdateDealbreakers ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/relationship-intention */
+    async handleUpdateRelationshipIntention(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdateRelationshipIntentionSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, relationshipIntention } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "relationshipIntention": relationshipIntention },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateRelationshipIntention`, err);
+        error(`handleUpdateRelationshipIntention ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/fitness-level */
+    async handleUpdateFitness(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdateFitnessSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, fitnessLevel } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "fitnessLevel": fitnessLevel },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateRelationshipIntention`, err);
+        error(`handleUpdateRelationshipIntention ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+    /** PATCH /api/v1/profile/fitness-level */
+    async handleUpdateFitness(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdateFitnessSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, fitnessLevel } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "fitnessLevel": fitnessLevel },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateFitness`, err);
+        error(`handleUpdateFitness ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/political-views */
+    async handleUpdatePoliticalViews(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdatePoliticViewSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, politicalViews } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "politicalViews": politicalViews },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdatePoliticalViews`, err);
+        error(`handleUpdatePoliticalViews ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** PATCH /api/v1/profile/interests */
+    async handleUpdateInterests(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleUpdatePoliticViewSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, interests } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "interests": interests },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUpdateInterests`, err);
+        error(`handleUpdateInterests ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** ################# PROFILE ################### */
+
+    /** POST /api/v1/profile/change-password */
+    async handleChangePassword(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleChangePasswordSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, password, confirmPassword } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          )
+
+          await users.updatePassword(
+            userId,
+            password
+          );
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUserLogin`, err);
+        error(`handleUserLogin ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+
+    /** POST /api/v1/profile/delete-accunt */
+    async handleDeleteAccount(req, res) {
+      const payload = req.bodyJson;
+      const validated = handleDeleteAccountSchema.safeParse(payload);
+      if (!validated.success) {
+        return ErrorHelper.zod(validated.error, res);
+      }
+
+      const { userId, email, reason } = validated.data;
+
+      try {
+
+          const currentUser = req.user;
+          if(currentUser.$id !== userId) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          const user = await db.getDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId
+          ).catch(() => null);
+
+          if(user?.email !== email) {
+            return res.json({ 
+              statusCode: 401,
+              statusMessage: "Unauthorized",
+              error: "Unauthorized user" 
+            }, 401);
+          }
+
+          await db.updateDocument(
+            config.db.id,
+            config.db.collections.profiles,
+            userId,
+            { "reason": reason, "accountDeletionRequest": true },
+          )
+
+          return res.json({ statusCode: 200, success: true}, 200);
+      } catch (err) {
+        logger.error(`handleUserLogin`, err);
+        error(`handleUserLogin ${JSON.stringify(err)}`);
+        return ErrorHelper.handle(err, res);
+      }
+    },
+  };
+}

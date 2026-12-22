@@ -1,89 +1,112 @@
-# SoulSwipe (`swipe`)
+# SoulSwipe V2 Cloud Functions
 
-A Flutter social and wellbeing application built with Riverpod, Appwrite, Firebase, Agora, and Stripe.
+Three Appwrite serverless functions powering the SoulSwipe V2 backend.
 
-## Features
+## Overview
 
-- **Authentication & Verification** — Account onboarding, phone verification, and ML Kit face/liveness checks (`lib/modules/authentication`, `lib/core/liveliness`).
-- **Matching & Swiping** — Discovery, swipes, matches, and location-based filtering (`lib/modules/home`, `lib/modules/matches`, `lib/core/location`).
-- **Real-Time Chat & Calls** — Conversations, messaging, audio bubbles, and Agora audio/video calls (`lib/modules/chat`, `lib/modules/conversations`, `lib/modules/realtime`).
-- **Stories, Events & Goals** — User stories, community events, goal tracking, and scheduled alarms (`lib/modules/events`, `lib/modules/goals`, `lib/core/alarm`).
-- **Wellbeing & Profile** — Self-help library (videos, articles, audio), therapist chat via Agora Chat SDK, and profile management (`lib/modules/profile`).
-- **Payments** — Stripe integration with Apple Pay and Google Pay (`lib/modules/payment`).
-
-## Tech Stack
-
-| Layer | Technologies |
-| --- | --- |
-| **Framework** | Flutter (Dart SDK `^3.6.1`) |
-| **State Management** | `hooks_riverpod`, `riverpod_annotation`, `flutter_hooks` |
-| **Navigation & UI** | `get` (`GetMaterialApp`), `flutter_screenutil`, `google_fonts`, `bot_toast`, `skeletonizer` |
-| **Backend & Realtime** | Appwrite (`appwrite`), `dio`, `web_socket_channel` |
-| **Firebase** | `firebase_core`, `firebase_messaging`, `firebase_crashlytics`, `firebase_analytics`, `firebase_remote_config` |
-| **Audio / Video / Chat** | `agora_rtc_engine`, `agora_chat_sdk`, `just_audio`, `audio_waveforms`, `video_player` |
-| **Payments** | `flutter_stripe`, `pay` |
-| **Local Storage** | `hive_flutter`, `get_storage`, `shared_preferences` |
-| **ML & Media** | `google_mlkit_face_detection`, `camera`, `image_picker`, `photo_manager` |
+| Function | Description |
+|---|---|
+| **AUTH-FN** | Authentication (OTP, login, password reset), onboarding, profile management, prompts, images, preferences, settings |
+| **PROFILE-FN** | Matches, conversations, messaging, events, goals, therapists, stories, blogs, reviews, notifications, presence, Agora token generation |
+| **SVC3-FN** | Subscription and user management services |
 
 ## Prerequisites
 
-- **Flutter SDK** compatible with Dart `^3.6.1`
-- **Xcode** (for iOS/macOS builds) and/or **Android Studio** (for Android builds)
-- **CocoaPods** (for iOS)
+- Node.js (v18+)
+- [Appwrite CLI](https://appwrite.io/docs/tooling/command-line/installation)
+- An Appwrite project with database collections and storage buckets configured
 
-## Quick Start
+## Setup
 
-1. **Install dependencies:**
-   ```bash
-   flutter pub get
-   ```
+Each function is an independent Appwrite function. To set up:
 
-2. **Configure `config/app_config.json`:**
-   Update the placeholder secret keys in `config/app_config.json` with your local credentials (see [Configuration Guide](docs/configuration.md)). Never commit live secret keys to git.
-
-3. **Run the app:**
-   ```bash
-   flutter run
-   ```
-   > In non-release builds, `DevicePreview` is enabled automatically in `lib/main.dart`.
-
-4. **Run static analysis and tests:**
-   ```bash
-   dart analyze
-   flutter test
-   ```
-
-## Project Structure
-
-```text
-├── assets/                 # Images, SVGs, fonts/flags, audio, payment configs
-├── config/
-│   └── app_config.json     # Runtime config loaded by ConfigReader
-├── docs/
-│   ├── architecture.md     # App startup, state, routing, and module layout
-│   ├── configuration.md    # Environment, Appwrite, Firebase, Stripe, and Agora setup
-│   ├── realtime-and-chat.md # Appwrite Realtime, Agora RTC calls, and Agora Chat SDK
-│   ├── payments-and-alarms.md # Stripe, Apple/Google Pay, and background alarms
-│   └── routing-and-state.md # GetX routing, Branch deep linking, and Riverpod patterns
-├── lib/
-│   ├── config/             # Routing (app_router.dart, deep_link_service.dart) & themes
-│   ├── core/               # Shared utilities, API/Appwrite client, alarm, location, widgets
-│   ├── cores/              # Logger, local storage, remote config helpers
-│   ├── model/              # Shared data models
-│   ├── modules/            # Feature modules (auth, chat, events, goals, matches, payment, profile, realtime)
-│   ├── res/                # Extensions & resource helpers
-│   ├── services/           # API service wrappers
-│   ├── firebase_init.dart  # AppInitializer (Firebase, Hive, FCM, Agora call setup)
-│   ├── firebase_options.dart
-│   ├── main.dart           # Entry point
-│   └── swipe.dart          # Root GetMaterialApp & Riverpod listeners
-└── test/                   # Unit and widget tests
+```bash
+cd AUTH-FN    # or PROFILE-FN, SVC3-FN
+npm install
 ```
 
-## Documentation
+Create a `.env` file in each function directory with the required variables (see below).
 
-- [Architecture Overview](docs/architecture.md)
-- [Configuration & Services](docs/configuration.md)
-- [Realtime, Chat & Calls](docs/realtime-and-chat.md)
-- [Payments & Background Alarms](docs/payments-and-alarms.md)
-- [Routing, Deep Linking & State Management](docs/routing-and-state.md)
+## Environment Variables
+
+### AUTH-FN
+
+| Variable | Description |
+|---|---|
+| `APPWRITE_FUNCTION_API_ENDPOINT` | Appwrite API endpoint |
+| `APPWRITE_FUNCTION_PROJECT_ID` | Appwrite project ID |
+| `DB_ID` | Database ID |
+| `IMAGES_BUCKET_ID` | Storage bucket for profile images |
+| `OTPS_COLLECTION_ID` | OTP collection |
+| `PROMPTS_COLLECTION_ID` | Prompts collection |
+| `PROFILES_COLLECTION_ID` | Profiles collection |
+| `PREFERENCES_COLLECTION_ID` | Preferences collection |
+| `LOCATIONS_COLLECTION_ID` | Locations collection |
+| `TWILIO_ACCOUNT_SID` | Twilio account SID |
+| `TWILIO_AUTH_TOKEN` | Twilio auth token |
+| `TWILIO_NUMBER` | Twilio phone number |
+| `SEND_SMS` | Enable/disable SMS sending |
+
+### PROFILE-FN
+
+| Variable | Description |
+|---|---|
+| `APPWRITE_FUNCTION_API_ENDPOINT` | Appwrite API endpoint |
+| `APPWRITE_FUNCTION_PROJECT_ID` | Appwrite project ID |
+| `DB_ID` | Database ID |
+| `IMAGES_BUCKET_ID` | Storage bucket for images |
+| `EVENTS_BUCKET_ID` | Storage bucket for events |
+| `STORIES_BUCKET_ID` | Storage bucket for stories |
+| `BLOGS_BUCKET_ID` | Storage bucket for blogs |
+| `OTPS_COLLECTION_ID` | OTP collection |
+| `GOALS_COLLECTION_ID` | Goals collection |
+| `STATS_COLLECTION_ID` | Stats collection |
+| `PROMPTS_COLLECTION_ID` | Prompts collection |
+| `PROFILES_COLLECTION_ID` | Profiles collection |
+| `PREFERENCES_COLLECTION_ID` | Preferences collection |
+| `LOCATIONS_COLLECTION_ID` | Locations collection |
+| `LOGS_COLLECTION_ID` | Logs/notifications collection |
+| `EVENTS_COLLECTION_ID` | Events collection |
+| `SWIPES_COLLECTION_ID` | Swipes collection |
+| `REPORTS_COLLECTION_ID` | Reports collection |
+| `MATCHES_COLLECTION_ID` | Matches collection |
+| `STORIES_COLLECTION_ID` | Stories collection |
+| `MESSAGES_COLLECTION_ID` | Messages collection |
+| `PRESENCES_COLLECTION_ID` | Presences collection |
+| `NOTIFICATIONS_COLLECTION_ID` | Notifications collection |
+| `CONVERSATIONS_COLLECTION_ID` | Conversations collection |
+| `STORY_VIEWERS_COLLECTION_ID` | Story viewers collection |
+| `EVENTS_COUNTRIES_COLLECTION_ID` | Event countries collection |
+| `EVENTS_MEMBERSHIP_COLLECTION_ID` | Event membership collection |
+| `THERAPIST_OFFERS_COLLECTION_ID` | Therapist offers collection |
+| `THERAPIST_BOOKINGS_COLLECTION_ID` | Therapist bookings collection |
+| `THERAPIST_PROFILES_COLLECTION_ID` | Therapist profiles collection |
+| `THERAPIST_AVAILABILITY_COLLECTION_ID` | Therapist availability collection |
+| `OPENAI_ORGANIZATION_ID` | OpenAI organization ID |
+| `OPENAI_API_KEY` | OpenAI API key |
+| `EMBEDDINGS_MODEL` | Embeddings model name |
+| `PINECONE_INDEX` | Pinecone index name |
+| `PINECONE_API_KEY` | Pinecone API key |
+| `AGORA_APP_ID` | Agora app ID (video/voice calls) |
+| `AGORA_APP_CERTIFICATE` | Agora app certificate |
+| `STRIPE_API_KEY` | Stripe API key |
+
+### SVC3-FN
+
+| Variable | Description |
+|---|---|
+| `APPWRITE_FUNCTION_API_ENDPOINT` | Appwrite API endpoint |
+| `APPWRITE_FUNCTION_PROJECT_ID` | Appwrite project ID |
+| `DB_ID` | Database ID |
+| `PROFILES_COLLECTION_ID` | Profiles collection |
+
+## Deployment
+
+Deploy each function using the Appwrite CLI:
+
+```bash
+cd AUTH-FN    # or PROFILE-FN, SVC3-FN
+appwrite deploy function
+```
+
+Each function's entry point is `src/main.js`.
